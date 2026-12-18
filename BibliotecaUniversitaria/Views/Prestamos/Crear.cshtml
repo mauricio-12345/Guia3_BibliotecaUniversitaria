@@ -1,0 +1,132 @@
+﻿@model BibliotecaUniversitaria.Models.Prestamo
+
+@{
+    ViewData["Title"] = "Registrar préstamo";
+}
+
+<div class="container mt-4">
+    <div class="card shadow p-4">
+        <h2 class="text-primary mb-3">Registro de préstamos</h2>
+
+        <form asp-action="Crear" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CodigoLector"></label>
+                    <input asp-for="CodigoLector" class="form-control"
+                           placeholder="123456" />
+                    <span asp-validation-for="CodigoLector"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NombreLector"></label>
+                    <input asp-for="NombreLector" class="form-control" />
+                    <span asp-validation-for="NombreLector"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="TipoLector"></label>
+                    <select asp-for="TipoLector" id="tipoLector"
+                            class="form-select">
+                        <option value="">Seleccione</option>
+                        <option value="Estudiante">Estudiante</option>
+                        <option value="Docente">Docente</option>
+                        <option value="Externo">Externo</option>
+                    </select>
+                    <span asp-validation-for="TipoLector"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Titulo"></label>
+                    <input asp-for="Titulo" class="form-control" />
+                    <span asp-validation-for="Titulo"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CodigoEjemplar"></label>
+                    <input asp-for="CodigoEjemplar"
+                           class="form-control"
+                           placeholder="LIB-0042" />
+                    <span asp-validation-for="CodigoEjemplar"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FechaPrestamo"></label>
+                    <input asp-for="FechaPrestamo"
+                           id="fechaPrestamo"
+                           type="date"
+                           class="form-control"
+                           asp-format="{0:yyyy-MM-dd}" />
+                    <span asp-validation-for="FechaPrestamo"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FechaDevolucion"></label>
+                    <input asp-for="FechaDevolucion"
+                           id="fechaDevolucion"
+                           type="date"
+                           class="form-control"
+                           asp-format="{0:yyyy-MM-dd}" />
+                    <span asp-validation-for="FechaDevolucion"
+                          class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                Estudiante: 7 días | Docente: 15 días |
+                Externo: 3 días.
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar préstamo
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const tipo = document.getElementById("tipoLector");
+        const fecha = document.getElementById("fechaPrestamo");
+        const devolucion = document.getElementById("fechaDevolucion");
+
+        const plazos = {
+            Estudiante: 7,
+            Docente: 15,
+            Externo: 3
+        };
+
+        function calcularFecha() {
+            if (!tipo.value || !fecha.value) return;
+
+            let nuevaFecha = new Date(fecha.value + "T00:00:00");
+            nuevaFecha.setDate(
+                nuevaFecha.getDate() + plazos[tipo.value]
+            );
+
+            const anio = nuevaFecha.getFullYear();
+            const mes = String(nuevaFecha.getMonth() + 1).padStart(2, "0");
+            const dia = String(nuevaFecha.getDate()).padStart(2, "0");
+
+            devolucion.value = `${anio}-${mes}-${dia}`;
+        }
+
+        tipo.addEventListener("change", calcularFecha);
+        fecha.addEventListener("change", calcularFecha);
+    </script>
+}

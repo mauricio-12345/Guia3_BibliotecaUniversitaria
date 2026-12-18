@@ -1,0 +1,108 @@
+﻿@model IEnumerable<BibliotecaUniversitaria.Models.Prestamo>
+
+@{
+    ViewData["Title"] = "Listado de préstamos";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+        <h2 class="text-primary">Biblioteca Universitaria</h2>
+
+        <a asp-action="Crear" class="btn btn-primary">
+            + Registrar préstamo
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    <div class="alert alert-danger">
+        <strong>Préstamos vencidos:</strong> @ViewBag.Vencidos
+    </div>
+
+    <form method="get" asp-action="Index" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="buscar"
+                   value="@ViewBag.Buscar"
+                   class="form-control"
+                   placeholder="Buscar por título del libro" />
+
+            <button type="submit" class="btn btn-primary">
+                Buscar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
+    <div class="card shadow">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Lector</th>
+                        <th>Título del libro</th>
+                        <th>Fecha de devolución</th>
+                        <th>Días que faltan</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center p-4">
+                                No existen préstamos registrados.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var p in Model)
+                        {
+                            var vencido =
+                            p.FechaDevolucion.Date < DateTime.Today;
+
+                            var dias = (p.FechaDevolucion.Date -
+                            DateTime.Today).Days;
+
+                            <tr>
+                                <td>
+                                    <strong>@p.NombreLector</strong><br />
+                                    <small>@p.CodigoLector</small>
+                                </td>
+
+                                <td>@p.Titulo</td>
+
+                                <td>
+                                    @p.FechaDevolucion.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @if (vencido)
+                                    {
+                                        <span class="text-danger fw-bold">
+                                            VENCIDO
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success fw-bold">
+                                            @dias día(s)
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
